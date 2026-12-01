@@ -1,7 +1,10 @@
 # Replace one existing NWRSpecies record
 
-Replacement is a full replacement, not a merge. Include every field that
-should remain on the record.
+Use this function only for a record that already exists. To add a new
+record, use
+[`create_species_record()`](https://usfws.github.io/nwrspeciesr/reference/create_species_record.md)
+instead. This operation is a complete overwrite, not a partial update or
+merge.
 
 ## Usage
 
@@ -9,7 +12,8 @@ should remain on the record.
 replace_species_record(
   record,
   api_key = NULL,
-  base_url = .nwrs_upload_base_url
+  base_url = .nwrs_upload_base_url,
+  dry_run = FALSE
 )
 ```
 
@@ -28,9 +32,25 @@ replace_species_record(
 
   Character scalar. Upload API base URL.
 
+- dry_run:
+
+  Logical scalar. If `TRUE`, validate and return the payload without
+  requiring an API key or making a request.
+
 ## Value
 
-The parsed API response.
+The parsed API response, or the validated payload when `dry_run = TRUE`.
+
+## Details
+
+`record` uses the same named-list payload and case-sensitive field
+values as
+[`create_species_record()`](https://usfws.github.io/nwrspeciesr/reference/create_species_record.md).
+Replacement is a full replacement, not a merge: retrieve or construct
+the complete payload and include every field that should remain on the
+record. In addition to `refugeCode` and `taxonCode`, replacement
+requires `status`, `refugeAccepted`, and `isSensitive`. Creation
+defaults are not added to replacement payloads.
 
 ## Examples
 

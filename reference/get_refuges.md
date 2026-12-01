@@ -24,8 +24,12 @@ A tibble with columns `refuge_code`, `refuge_name`, and `region_number`.
 
 Uses the automatically installed fwsunitr package. The returned
 `refuge_code` values are the unit (cost center) codes the NWRSpecies API
-expects as `RefugeCode`. `region_number` is derived from the Unit API
-region code (e.g. "R0007" becomes 7).
+expects as `RefugeCode`. `region_number` is derived from a Unit API
+region code such as `R0007`. The live crosswalk can change independently
+of the bundled
+[refuges](https://usfws.github.io/nwrspeciesr/reference/refuges.md)
+snapshot. Save the returned crosswalk with an analysis if reproducible
+name-to-code resolution is important.
 
 ## Examples
 

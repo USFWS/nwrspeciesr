@@ -49,7 +49,9 @@ download_species_list(
   Data frame with `refuge_code` and `refuge_name` columns used to
   resolve `refuge_name`. If `NULL` (default), the bundled
   [refuges](https://usfws.github.io/nwrspeciesr/reference/refuges.md)
-  dataset is used.
+  dataset is used. Exact normalized matches are preferred, then
+  whole-token partial matches. Ambiguous names error with candidate
+  names; unmatched names error with up to three suggestions.
 
 - category_name:
 
@@ -86,13 +88,17 @@ download_species_list(
 
 - path:
 
-  Optional file path. If supplied, the CSV is written to this path and
-  the path is returned instead of parsing the file into a tibble.
+  Optional file path. If supplied, the CSV response is written directly
+  to this path and the path is returned instead of parsing the file into
+  a tibble. The parent directory must exist; an existing file is
+  overwritten. The path is returned exactly as supplied. Writing is not
+  atomic, so a file-system error can leave a partially written file.
 
 ## Value
 
 A tibble parsed from the returned CSV, or `path` when `path` is
-supplied.
+supplied. If writing fails, the underlying file-system error is
+propagated.
 
 ## Examples
 

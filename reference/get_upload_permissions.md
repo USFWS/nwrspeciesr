@@ -16,8 +16,7 @@ get_upload_permissions(api_key = NULL, base_url = .nwrs_upload_base_url)
 
 - base_url:
 
-  Character scalar. Upload API base URL. Defaults to the development
-  server while the upload API is under testing.
+  Character scalar. Upload API base URL.
 
 ## Value
 

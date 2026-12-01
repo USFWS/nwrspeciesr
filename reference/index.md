@@ -18,6 +18,10 @@
 
 ## Upload and edit
 
+- [`upload_fields()`](https://usfws.github.io/nwrspeciesr/reference/upload_fields.md)
+  : List NWRSpecies upload fields and allowed values
+- [`validate_species_record()`](https://usfws.github.io/nwrspeciesr/reference/validate_species_record.md)
+  : Validate an NWRSpecies record payload
 - [`get_upload_permissions()`](https://usfws.github.io/nwrspeciesr/reference/get_upload_permissions.md)
   : Get refuges writable with the NWRSpecies upload API key
 - [`create_species_record()`](https://usfws.github.io/nwrspeciesr/reference/create_species_record.md)

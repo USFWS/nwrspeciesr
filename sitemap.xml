@@ -2,9 +2,11 @@
 <url><loc>https://usfws.github.io/nwrspeciesr/404.html</loc></url>
 <url><loc>https://usfws.github.io/nwrspeciesr/DISCLAIMER.html</loc></url>
 <url><loc>https://usfws.github.io/nwrspeciesr/LICENSE.html</loc></url>
+<url><loc>https://usfws.github.io/nwrspeciesr/articles/add-species-evidence.html</loc></url>
+<url><loc>https://usfws.github.io/nwrspeciesr/articles/create-species-occurrence.html</loc></url>
 <url><loc>https://usfws.github.io/nwrspeciesr/articles/index.html</loc></url>
+<url><loc>https://usfws.github.io/nwrspeciesr/articles/replace-species-occurrence.html</loc></url>
 <url><loc>https://usfws.github.io/nwrspeciesr/articles/species-occurrence.html</loc></url>
-<url><loc>https://usfws.github.io/nwrspeciesr/articles/upload-edit-species-occurrence.html</loc></url>
 <url><loc>https://usfws.github.io/nwrspeciesr/authors.html</loc></url>
 <url><loc>https://usfws.github.io/nwrspeciesr/index.html</loc></url>
 <url><loc>https://usfws.github.io/nwrspeciesr/news/index.html</loc></url>
@@ -22,5 +24,7 @@
 <url><loc>https://usfws.github.io/nwrspeciesr/reference/refuges.html</loc></url>
 <url><loc>https://usfws.github.io/nwrspeciesr/reference/replace_species_record.html</loc></url>
 <url><loc>https://usfws.github.io/nwrspeciesr/reference/replace_species_records.html</loc></url>
+<url><loc>https://usfws.github.io/nwrspeciesr/reference/upload_fields.html</loc></url>
+<url><loc>https://usfws.github.io/nwrspeciesr/reference/validate_species_record.html</loc></url>
 </urlset>
 

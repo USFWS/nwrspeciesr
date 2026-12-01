@@ -11,7 +11,7 @@ optional and may be combined; NULL filters are omitted from the request."><meta 
 
     <a class="navbar-brand me-2" href="../index.html">nwrspeciesr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,7 +25,9 @@ optional and may be combined; NULL filters are omitted from the request."><meta 
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
     <li><a class="dropdown-item" href="../articles/species-occurrence.html">Getting species occurrence data</a></li>
-    <li><a class="dropdown-item" href="../articles/upload-edit-species-occurrence.html">Adding and editing species occurrence data</a></li>
+    <li><a class="dropdown-item" href="../articles/create-species-occurrence.html">Creating species occurrence records</a></li>
+    <li><a class="dropdown-item" href="../articles/replace-species-occurrence.html">Replacing existing species occurrence records</a></li>
+    <li><a class="dropdown-item" href="../articles/add-species-evidence.html">Adding evidence to species occurrence records</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -45,7 +47,7 @@ optional and may be combined; NULL filters are omitted from the request."><meta 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Get refuge species occurrence records from NWRSpecies</h1>
-      <small class="dont-index">Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/v0.2.0/R/species_list.R" class="external-link"><code>R/species_list.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/main/R/species_list.R" class="external-link"><code>R/species_list.R</code></a></small>
       <div class="d-none name"><code>get_species_list.Rd</code></div>
     </div>
 
@@ -96,7 +98,9 @@ to a <code>refuge_code</code> via the <a href="refuges.html">refuges</a> crosswa
 <dt id="arg-crosswalk">crosswalk<a class="anchor" aria-label="anchor" href="#arg-crosswalk"></a></dt>
 <dd><p>Data frame with <code>refuge_code</code> and <code>refuge_name</code> columns
 used to resolve <code>refuge_name</code>. If <code>NULL</code> (default), the bundled <a href="refuges.html">refuges</a>
-dataset is used.</p></dd>
+dataset is used. Exact normalized matches are preferred, then whole-token
+partial matches. Ambiguous names error with candidate names; unmatched names
+error with up to three suggestions.</p></dd>
 
 
 <dt id="arg-category-name">category_name<a class="anchor" aria-label="anchor" href="#arg-category-name"></a></dt>
@@ -132,7 +136,11 @@ Validated against the documented category set; see
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble of species occurrence records.</p>
+    <p>A tibble of species occurrence records. Depending on the API
+response, representative columns include <code>SpeciesID</code>, <code>ITIS_TSN</code>,
+<code>ScientificName</code>, <code>CommonName</code>, <code>CategoryName</code>, <code>Occurrence</code>,
+<code>RefugeCode</code>, <code>RefugeName</code>, and <code>RegionNumber</code>. The response schema is
+API-controlled and may change; inspect <code><a href="https://rdrr.io/r/base/names.html" class="external-link">names()</a></code> before relying on a field.</p>
     </div>
 
     <div class="section level2">

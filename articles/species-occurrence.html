@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nwrspeciesr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,7 +40,9 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
     <li><a class="dropdown-item" href="../articles/species-occurrence.html">Getting species occurrence data</a></li>
-    <li><a class="dropdown-item" href="../articles/upload-edit-species-occurrence.html">Adding and editing species occurrence data</a></li>
+    <li><a class="dropdown-item" href="../articles/create-species-occurrence.html">Creating species occurrence records</a></li>
+    <li><a class="dropdown-item" href="../articles/replace-species-occurrence.html">Replacing existing species occurrence records</a></li>
+    <li><a class="dropdown-item" href="../articles/add-species-evidence.html">Adding evidence to species occurrence records</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -73,7 +75,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Getting species occurrence data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/v0.2.0/vignettes/species-occurrence.Rmd" class="external-link"><code>vignettes/species-occurrence.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/main/vignettes/species-occurrence.Rmd" class="external-link"><code>vignettes/species-occurrence.Rmd</code></a></small>
       <div class="d-none name"><code>species-occurrence.Rmd</code></div>
     </div>
 
@@ -204,8 +206,15 @@ refuge list from the FWS Unit API, retrieve it with
 <span>  crosswalk <span class="op">=</span> <span class="va">current_refuges</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The live crosswalk requires a network connection and the
-<code>fwsunitr</code> package. Store the crosswalk used for an analysis
-if the exact name-to-code mapping needs to be reproduced later.</p>
+<code>fwsunitr</code> package. It contains <code>refuge_code</code>,
+<code>refuge_name</code>, and <code>region_number</code> columns. Store
+the crosswalk used for an analysis if the exact name-to-code mapping
+needs to be reproduced later. Names that match multiple refuges produce
+an error; use a more specific name or supply <code>refuge_code</code>
+directly. Names with no match produce an error with up to three
+suggestions. Because the live crosswalk can change, save the crosswalk
+used for an analysis when reproducible name-to-code matching
+matters.</p>
 </div>
 <div class="section level2">
 <h2 id="download-a-larger-extract">Download a larger extract<a class="anchor" aria-label="anchor" href="#download-a-larger-extract"></a>
@@ -229,7 +238,11 @@ keeping a second copy in memory:</p>
 <span>  rows_per_page <span class="op">=</span> <span class="fl">130000</span>,</span>
 <span>  path <span class="op">=</span> <span class="st">"kodiak-species-list.csv"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The package uses a conservative one-page default for
+<p>When <code>path</code> is supplied, the CSV is written directly to
+that file and the function returns the path. The parent directory must
+already exist, and an existing file is overwritten. Writing is not
+atomic, so a file-system error can leave a partially written file. The
+package uses a conservative one-page default for
 <code><a href="../reference/get_species_list.html">get_species_list()</a></code>. Requesting a large page does not
 guarantee that an API maximum will not be applied, so check the number
 of returned rows and the API response when a complete extract is

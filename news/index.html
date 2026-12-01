@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nwrspeciesr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,7 +21,9 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
     <li><a class="dropdown-item" href="../articles/species-occurrence.html">Getting species occurrence data</a></li>
-    <li><a class="dropdown-item" href="../articles/upload-edit-species-occurrence.html">Adding and editing species occurrence data</a></li>
+    <li><a class="dropdown-item" href="../articles/create-species-occurrence.html">Creating species occurrence records</a></li>
+    <li><a class="dropdown-item" href="../articles/replace-species-occurrence.html">Replacing existing species occurrence records</a></li>
+    <li><a class="dropdown-item" href="../articles/add-species-evidence.html">Adding evidence to species occurrence records</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -41,23 +43,42 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/v0.2.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="nwrspeciesr-030">nwrspeciesr 0.3.0<a class="anchor" aria-label="anchor" href="#nwrspeciesr-030"></a></h2>
+<ul><li>Add <code><a href="../reference/upload_fields.html">upload_fields()</a></code> to document upload and evidence fields, allowed values, and requirements.</li>
+<li>Add <code><a href="../reference/validate_species_record.html">validate_species_record()</a></code> for validating create and full-replacement payloads without an API request.</li>
+<li>Expand authenticated upload and edit workflows with single-record and batch create and replace operations, evidence comments, and improved API error details.</li>
+<li>Add <code>dry_run = TRUE</code> support to authenticated write functions and include request metadata on successful API responses.</li>
+<li>Improve validation for missing numeric values, invalid dates, unknown evidence fields, and API-version-specific lookup values.</li>
+<li>Add structured error classes, refuge crosswalk validation, and clearer refuge-name matching behavior.</li>
+<li>Add package checks for Ubuntu and Windows through GitHub Actions and expand test coverage and user documentation.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="nwrspeciesr-020">nwrspeciesr 0.2.0<a class="anchor" aria-label="anchor" href="#nwrspeciesr-020"></a></h2>
-<ul><li>Fix package metadata and update README documentation for the experimental authenticated upload API.</li>
-<li>Harden upload record and evidence validation for missing numeric values, invalid dates, and unknown evidence fields.</li>
-<li>Add experimental authenticated upload and edit functions for the internal <code>SpeciesUpload</code> API, including permissions, single-record and batch create and replace operations, and evidence URLs.</li>
-<li>
-<code><a href="../reference/get_species_categories.html">get_species_categories()</a></code> and <code><a href="../reference/get_species_occurrences.html">get_species_occurrences()</a></code> document their API-version-specific lookup values.</li>
-<li>
-<code><a href="../reference/get_species_list.html">get_species_list()</a></code> now reports mutual <code>refuge_code</code>/<code>refuge_name</code> errors with a package-specific class.</li>
-<li>Add file-backed downloads through the <code>path</code> argument of <code><a href="../reference/download_species_list.html">download_species_list()</a></code>.</li>
-<li>Add structured API and response-schema errors for programmatic error handling.</li>
-<li>Improve validation, refuge-name matching, API timeouts, and retry handling.</li>
-<li>Add automated R CMD check coverage for release and development R on Linux and Windows.</li>
-<li>Add test coverage reporting and a reproducible README source document.</li>
+<ul><li><p>Add <code>nwrspeciesr_request</code> metadata attributes to successful API responses for reproducibility.</p></li>
+<li><p>Add <code>dry_run = TRUE</code> support to authenticated write functions so payloads can be validated and inspected without an API key or network request.</p></li>
+<li><p>Add <code><a href="../reference/validate_species_record.html">validate_species_record()</a></code> for validating create and full-replacement payloads without making an API request.</p></li>
+<li><p>Derive evidence validation and <code><a href="../reference/upload_fields.html">upload_fields()</a></code> documentation from one shared field definition.</p></li>
+<li><p>Use typed tibble row binding in <code><a href="../reference/upload_fields.html">upload_fields()</a></code> rather than base <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code>.</p></li>
+<li><p>Add package checks for Ubuntu and Windows through GitHub Actions, validate the live refuge crosswalk schema, and clarify download and refuge-name matching behavior.</p></li>
+<li><p>Clarify the HTTP 409 conflict workflow after an attempted record creation.</p></li>
+<li><p>Document structured error classes and upload error fields in the package help, README, and upload guide.</p></li>
+<li><p>Add <code><a href="../reference/upload_fields.html">upload_fields()</a></code> as a reference for upload and evidence fields, allowed values, and requirements.</p></li>
+<li><p>Standardize <code>api_version</code> validation across lookup functions and improve upload validation messages. Upload API errors now include the server-provided detail when available.</p></li>
+<li><p>Align upload and edit operations with the NWRSpecies API V3 specification: use <code>SpeciesManage</code> for replacements, limit create batches to 50 records, and support evidence comments.</p></li>
+<li><p>Fix package metadata and update README documentation for the experimental authenticated upload API.</p></li>
+<li><p>Harden upload record and evidence validation for missing numeric values, invalid dates, and unknown evidence fields.</p></li>
+<li><p>Add experimental authenticated upload and edit functions for the internal <code>SpeciesUpload</code> API, including permissions, single-record and batch create and replace operations, and evidence URLs.</p></li>
+<li><p><code><a href="../reference/get_species_categories.html">get_species_categories()</a></code> and <code><a href="../reference/get_species_occurrences.html">get_species_occurrences()</a></code> document their API-version-specific lookup values.</p></li>
+<li><p><code><a href="../reference/get_species_list.html">get_species_list()</a></code> now reports mutual <code>refuge_code</code>/<code>refuge_name</code> errors with a package-specific class.</p></li>
+<li><p>Add file-backed downloads through the <code>path</code> argument of <code><a href="../reference/download_species_list.html">download_species_list()</a></code>.</p></li>
+<li><p>Add structured API and response-schema errors for programmatic error handling.</p></li>
+<li><p>Improve validation, refuge-name matching, API timeouts, and retry handling.</p></li>
+<li><p>Add automated R CMD check coverage for release and development R on Linux and Windows.</p></li>
+<li><p>Add test coverage reporting and a reproducible README source document.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="nwrspeciesr-010">nwrspeciesr 0.1.0<a class="anchor" aria-label="anchor" href="#nwrspeciesr-010"></a></h2>

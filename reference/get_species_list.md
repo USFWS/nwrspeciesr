@@ -48,7 +48,9 @@ get_species_list(
   Data frame with `refuge_code` and `refuge_name` columns used to
   resolve `refuge_name`. If `NULL` (default), the bundled
   [refuges](https://usfws.github.io/nwrspeciesr/reference/refuges.md)
-  dataset is used.
+  dataset is used. Exact normalized matches are preferred, then
+  whole-token partial matches. Ambiguous names error with candidate
+  names; unmatched names error with up to three suggestions.
 
 - category_name:
 
@@ -85,7 +87,13 @@ get_species_list(
 
 ## Value
 
-A tibble of species occurrence records.
+A tibble of species occurrence records. Depending on the API response,
+representative columns include `SpeciesID`, `ITIS_TSN`,
+`ScientificName`, `CommonName`, `CategoryName`, `Occurrence`,
+`RefugeCode`, `RefugeName`, and `RegionNumber`. The response schema is
+API-controlled and may change; inspect
+[`names()`](https://rdrr.io/r/base/names.html) before relying on a
+field.
 
 ## Examples
 

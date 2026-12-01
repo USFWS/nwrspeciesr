@@ -154,8 +154,14 @@ kodiak_current <- get_species_list(
 ```
 
 The live crosswalk requires a network connection and the `fwsunitr`
-package. Store the crosswalk used for an analysis if the exact
-name-to-code mapping needs to be reproduced later.
+package. It contains `refuge_code`, `refuge_name`, and `region_number`
+columns. Store the crosswalk used for an analysis if the exact
+name-to-code mapping needs to be reproduced later. Names that match
+multiple refuges produce an error; use a more specific name or supply
+`refuge_code` directly. Names with no match produce an error with up to
+three suggestions. Because the live crosswalk can change, save the
+crosswalk used for an analysis when reproducible name-to-code matching
+matters.
 
 ## Download a larger extract
 
@@ -187,7 +193,11 @@ download_species_list(
 )
 ```
 
-The package uses a conservative one-page default for
+When `path` is supplied, the CSV is written directly to that file and
+the function returns the path. The parent directory must already exist,
+and an existing file is overwritten. Writing is not atomic, so a
+file-system error can leave a partially written file. The package uses a
+conservative one-page default for
 [`get_species_list()`](https://usfws.github.io/nwrspeciesr/reference/get_species_list.md).
 Requesting a large page does not guarantee that an API maximum will not
 be applied, so check the number of returned rows and the API response
