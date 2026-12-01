@@ -28,6 +28,33 @@
 #' the upload API is under testing. These functions can modify NWRSpecies data;
 #' review records and permissions carefully before use.
 #'
+#' @section Structured errors:
+#' Errors use package-specific classes so callers can distinguish validation,
+#' authentication, permission, conflict, schema, and transport failures with
+#' [inherits()] or [rlang::catch_cnd()]. Public read requests use
+#' `nwrspeciesr_api_error` for request failures and
+#' `nwrspeciesr_schema_error` when the response has an unsupported shape.
+#' Upload validation uses `nwrspeciesr_upload_validation_error`. Upload HTTP
+#' failures use more specific subclasses when possible:
+#' `nwrspeciesr_upload_auth_error`,
+#' `nwrspeciesr_upload_permission_error`,
+#' `nwrspeciesr_upload_not_found_error`,
+#' `nwrspeciesr_upload_conflict_error`, and
+#' `nwrspeciesr_upload_unprocessable_error`.
+#'
+#' Upload HTTP errors include `status_code` and, when the response is valid JSON,
+#' `response_body` fields. Transport failures retain the original condition as
+#' the `parent` condition. Do not include API keys or authenticated request
+#' objects when reporting errors.
+#'
+#' @section Request metadata:
+#' Successful network responses carry an `nwrspeciesr_request` attribute. The
+#' attribute is a list containing `method`, `url`, `path`, `query`, `base_url`,
+#' `status_code`, `retrieved_at` (UTC), and `package_version`. It is available
+#' on returned tibbles, upload response lists, and file paths returned by
+#' [download_species_list()]. API keys are not included. Dry-run results do not
+#' have this attribute because no request was made.
+#'
 #' @section API details:
 #' All functions target the public web services at
 #' `https://iris.fws.gov/APPS/SpeciesAPI/api/` and require an `api_version`

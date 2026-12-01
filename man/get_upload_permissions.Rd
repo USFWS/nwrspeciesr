@@ -10,8 +10,7 @@ get_upload_permissions(api_key = NULL, base_url = .nwrs_upload_base_url)
 \item{api_key}{Character scalar. API key, or \code{NULL} to read
 \code{NWRSPECIES_API_KEY}.}
 
-\item{base_url}{Character scalar. Upload API base URL. Defaults to the
-development server while the upload API is under testing.}
+\item{base_url}{Character scalar. Upload API base URL.}
 }
 \value{
 A tibble containing the API response.

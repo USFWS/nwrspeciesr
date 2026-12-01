@@ -1,4 +1,29 @@
+# nwrspeciesr 0.3.0
+
+* Add `upload_fields()` to document upload and evidence fields, allowed values, and requirements.
+* Add `validate_species_record()` for validating create and full-replacement payloads without an API request.
+* Expand authenticated upload and edit workflows with single-record and batch create and replace operations, evidence comments, and improved API error details.
+* Add `dry_run = TRUE` support to authenticated write functions and include request metadata on successful API responses.
+* Improve validation for missing numeric values, invalid dates, unknown evidence fields, and API-version-specific lookup values.
+* Add structured error classes, refuge crosswalk validation, and clearer refuge-name matching behavior.
+* Add package checks for Ubuntu and Windows through GitHub Actions and expand test coverage and user documentation.
+
 # nwrspeciesr 0.2.0
+
+* Add `nwrspeciesr_request` metadata attributes to successful API responses for reproducibility.
+* Add `dry_run = TRUE` support to authenticated write functions so payloads can be validated and inspected without an API key or network request.
+* Add `validate_species_record()` for validating create and full-replacement payloads without making an API request.
+* Derive evidence validation and `upload_fields()` documentation from one shared field definition.
+* Use typed tibble row binding in `upload_fields()` rather than base `rbind()`.
+
+* Add package checks for Ubuntu and Windows through GitHub Actions, validate the live refuge crosswalk schema, and clarify download and refuge-name matching behavior.
+
+* Clarify the HTTP 409 conflict workflow after an attempted record creation.
+* Document structured error classes and upload error fields in the package help, README, and upload guide.
+* Add `upload_fields()` as a reference for upload and evidence fields, allowed values, and requirements.
+* Standardize `api_version` validation across lookup functions and improve upload validation messages. Upload API errors now include the server-provided detail when available.
+
+* Align upload and edit operations with the NWRSpecies API V3 specification: use `SpeciesManage` for replacements, limit create batches to 50 records, and support evidence comments.
 
 * Fix package metadata and update README documentation for the experimental
   authenticated upload API.

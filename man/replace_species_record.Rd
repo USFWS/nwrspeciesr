@@ -7,7 +7,8 @@
 replace_species_record(
   record,
   api_key = NULL,
-  base_url = .nwrs_upload_base_url
+  base_url = .nwrs_upload_base_url,
+  dry_run = FALSE
 )
 }
 \arguments{
@@ -19,13 +20,26 @@ defaults.}
 \code{NWRSPECIES_API_KEY}.}
 
 \item{base_url}{Character scalar. Upload API base URL.}
+
+\item{dry_run}{Logical scalar. If \code{TRUE}, validate and return the payload
+without requiring an API key or making a request.}
 }
 \value{
-The parsed API response.
+The parsed API response, or the validated payload when
+\code{dry_run = TRUE}.
 }
 \description{
-Replacement is a full replacement, not a merge. Include every field that
-should remain on the record.
+Use this function only for a record that already exists. To add a new record,
+use \code{\link[=create_species_record]{create_species_record()}} instead. This operation is a complete overwrite,
+not a partial update or merge.
+}
+\details{
+\code{record} uses the same named-list payload and case-sensitive field values as
+\code{\link[=create_species_record]{create_species_record()}}. Replacement is a full replacement, not a merge:
+retrieve or construct the complete payload and include every field that
+should remain on the record. In addition to \code{refugeCode} and \code{taxonCode},
+replacement requires \code{status}, \code{refugeAccepted}, and \code{isSensitive}.
+Creation defaults are not added to replacement payloads.
 }
 \examples{
 \dontrun{

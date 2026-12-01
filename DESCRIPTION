@@ -1,6 +1,6 @@
 Package: nwrspeciesr
 Title: Interface to the FWS NWRSpecies Occurrence Database API
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: person(given = "McCrea", family = "Cobb", role = c("aut", "cre"), email = "mccrea_cobb@fws.gov", comment = c(ORCID = "0000-0001-9412-1468"))
 Description: Provides an R interface to the U.S. Fish and Wildlife Service
     National Wildlife Refuge System species occurrence database (NWRSpecies,
@@ -20,6 +20,7 @@ Imports:
     rlang,
     stringr,
     tibble,
+    vctrs,
     utils
 Suggests:
     covr,
@@ -29,6 +30,7 @@ Suggests:
     withr
 Remotes:
     USFWS/fwsunitr
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1
 Depends:

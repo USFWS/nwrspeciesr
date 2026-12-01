@@ -3,7 +3,7 @@
     "name": "nwrspeciesr",
     "organization": "U.S. Fish & Wildlife Service",
     "description": "R interface to the FWS NWRSpecies occurrence database API",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "status": "Development",
 
     "permissions": {
@@ -22,7 +22,7 @@
     "repositoryURL": "https://github.com/USFWS/nwrspeciesr.git",
     "vcs": "git",
 
-    "laborHours": 4,
+    "laborHours": 12,
 
     "tags": [
       "r7",
@@ -44,7 +44,7 @@
     },
 
     "date": {
-      "metadataLastUpdated": "2026-11-14"
+      "metadataLastUpdated": "2026-12-01"
     }
   }
 ]

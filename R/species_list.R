@@ -114,10 +114,15 @@ check_species_list_args <- function(
   }
 
   if (!is.null(region_number)) {
-    region_value <- suppressWarnings(as.integer(region_number))
-    if (is.na(region_value) || region_value < 1L || region_value > 8L) {
+    region_value <- suppressWarnings(as.numeric(region_number))
+    if (
+      !is.finite(region_value) ||
+        region_value != floor(region_value) ||
+        region_value < 1 ||
+        region_value > 8
+    ) {
       rlang::abort(
-        "`region_number` must be a value from 1 through 8.",
+        "`region_number` must be an integer value from 1 through 8.",
         call = rlang::caller_env()
       )
     }
@@ -135,17 +140,25 @@ check_species_list_args <- function(
     )
   }
 
-  if (
-    !is.null(itis_tsn) &&
-      (!is.numeric(itis_tsn) &&
-        !is.character(itis_tsn) ||
-        length(itis_tsn) != 1L ||
-        is.na(itis_tsn))
-  ) {
-    rlang::abort(
-      "`itis_tsn` must be a single non-missing numeric or character value.",
-      call = rlang::caller_env()
+  if (!is.null(itis_tsn)) {
+    valid_itis_tsn <- (
+      is.numeric(itis_tsn) &&
+        length(itis_tsn) == 1L &&
+        is.finite(itis_tsn) &&
+        itis_tsn > 0 &&
+        itis_tsn == floor(itis_tsn)
+    ) || (
+      is.character(itis_tsn) &&
+        length(itis_tsn) == 1L &&
+        !is.na(itis_tsn) &&
+        grepl("^[1-9][0-9]*$", itis_tsn)
     )
+    if (!valid_itis_tsn) {
+      rlang::abort(
+        "`itis_tsn` must be a single positive integer.",
+        call = rlang::caller_env()
+      )
+    }
   }
 
   for (arg in c("rows_per_page", "page_number")) {
@@ -255,7 +268,9 @@ species_list_query <- function(
 #'   `refuge_code` or `refuge_name`, not both.
 #' @param crosswalk Data frame with `refuge_code` and `refuge_name` columns
 #'   used to resolve `refuge_name`. If `NULL` (default), the bundled [refuges]
-#'   dataset is used.
+#'   dataset is used. Exact normalized matches are preferred, then whole-token
+#'   partial matches. Ambiguous names error with candidate names; unmatched names
+#'   error with up to three suggestions.
 #' @param category_name Character scalar. Taxonomic category (e.g. "Bird").
 #'   Validated against the documented category set; see
 #'   [get_species_categories()] for the live list.
@@ -267,7 +282,11 @@ species_list_query <- function(
 #' @param page_number Integer scalar. Page to return (API default 1).
 #' @param api_version Character scalar. Required API version.
 #'
-#' @return A tibble of species occurrence records.
+#' @return A tibble of species occurrence records. Depending on the API
+#'   response, representative columns include `SpeciesID`, `ITIS_TSN`,
+#'   `ScientificName`, `CommonName`, `CategoryName`, `Occurrence`,
+#'   `RefugeCode`, `RefugeName`, and `RegionNumber`. The response schema is
+#'   API-controlled and may change; inspect `names()` before relying on a field.
 #' @export
 #'
 #' @examples
@@ -314,11 +333,15 @@ get_species_list <- function(
 #'
 #' @inheritParams get_species_list
 #'
-#' @param path Optional file path. If supplied, the CSV is written to this path
-#'   and the path is returned instead of parsing the file into a tibble.
+#' @param path Optional file path. If supplied, the CSV response is written
+#'   directly to this path and the path is returned instead of parsing the file
+#'   into a tibble. The parent directory must exist; an existing file is
+#'   overwritten. The path is returned exactly as supplied. Writing is not
+#'   atomic, so a file-system error can leave a partially written file.
 #'
 #' @return A tibble parsed from the returned CSV, or `path` when `path` is
-#'   supplied.
+#'   supplied. If writing fails, the underlying file-system error is
+#'   propagated.
 #' @export
 #'
 #' @examples
@@ -365,6 +388,13 @@ download_species_list <- function(
     )
   }
 
+  if (!is.null(path) && !dir.exists(dirname(path))) {
+    rlang::abort(
+      "The parent directory for `path` does not exist.",
+      call = rlang::caller_env()
+    )
+  }
+
   request <- httr2::request(.nwrs_base_url) |>
     httr2::req_url_path_append("SpeciesList/items/DownloadFile") |>
     httr2::req_url_query(!!!query) |>
@@ -374,13 +404,21 @@ download_species_list <- function(
     httr2::req_retry(max_tries = 3, is_transient = nwrs_is_transient)
 
   response <- nwrs_perform(request)
+  metadata <- nwrs_request_metadata(
+    request,
+    response,
+    path = "SpeciesList/items/DownloadFile",
+    query = query,
+    base_url = .nwrs_base_url
+  )
   if (!is.null(path)) {
     writeBin(httr2::resp_body_raw(response), path)
-    return(path)
+    return(nwrs_set_request_metadata(path, metadata))
   }
 
-  readr::read_csv(
+  result <- readr::read_csv(
     I(httr2::resp_body_string(response)),
     show_col_types = FALSE
   )
+  nwrs_set_request_metadata(result, metadata)
 }

@@ -40,6 +40,37 @@ the upload API is under testing. These functions can modify NWRSpecies data;
 review records and permissions carefully before use.
 }
 
+\section{Structured errors}{
+
+Errors use package-specific classes so callers can distinguish validation,
+authentication, permission, conflict, schema, and transport failures with
+\code{\link[=inherits]{inherits()}} or \code{\link[rlang:catch_cnd]{rlang::catch_cnd()}}. Public read requests use
+\code{nwrspeciesr_api_error} for request failures and
+\code{nwrspeciesr_schema_error} when the response has an unsupported shape.
+Upload validation uses \code{nwrspeciesr_upload_validation_error}. Upload HTTP
+failures use more specific subclasses when possible:
+\code{nwrspeciesr_upload_auth_error},
+\code{nwrspeciesr_upload_permission_error},
+\code{nwrspeciesr_upload_not_found_error},
+\code{nwrspeciesr_upload_conflict_error}, and
+\code{nwrspeciesr_upload_unprocessable_error}.
+
+Upload HTTP errors include \code{status_code} and, when the response is valid JSON,
+\code{response_body} fields. Transport failures retain the original condition as
+the \code{parent} condition. Do not include API keys or authenticated request
+objects when reporting errors.
+}
+
+\section{Request metadata}{
+
+Successful network responses carry an \code{nwrspeciesr_request} attribute. The
+attribute is a list containing \code{method}, \code{url}, \code{path}, \code{query}, \code{base_url},
+\code{status_code}, \code{retrieved_at} (UTC), and \code{package_version}. It is available
+on returned tibbles, upload response lists, and file paths returned by
+\code{\link[=download_species_list]{download_species_list()}}. API keys are not included. Dry-run results do not
+have this attribute because no request was made.
+}
+
 \section{API details}{
 
 All functions target the public web services at

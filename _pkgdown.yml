@@ -8,7 +8,9 @@ articles:
   navbar: Tutorials
   contents:
   - species-occurrence
-  - upload-edit-species-occurrence
+  - create-species-occurrence
+  - replace-species-occurrence
+  - add-species-evidence
 
 reference:
 - title: Species data
@@ -22,6 +24,8 @@ reference:
   - get_refuges
 - title: Upload and edit
   contents:
+  - upload_fields
+  - validate_species_record
   - get_upload_permissions
   - create_species_record
   - create_species_records

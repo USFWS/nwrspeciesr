@@ -1,8 +1,11 @@
-<!-- badges: start -->
-[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
-<!-- badges: end -->
+nwrspeciesr
+================
 
-# nwrspeciesr
+<!-- badges: start -->
+
+[![Lifecycle:
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+<!-- badges: end -->
 
 ## Overview
 
@@ -13,10 +16,7 @@ experimental authenticated upload operations.
 
 ## Installation
 
-Install the development version from GitHub:
-
 ``` r
-# install.packages("pak")
 pak::pak("USFWS/nwrspeciesr")
 ```
 
@@ -24,13 +24,97 @@ The `fwsunitr` dependency is installed automatically.
 
 ## Usage
 
+### Choose the right function
+
+| Goal | Function |
+|:---|:---|
+| Retrieve one page of species occurrence records | `get_species_list()` |
+| Download a larger CSV extract | `download_species_list()` |
+| Look up valid taxonomic categories | `get_species_categories()` |
+| Look up valid occurrence values | `get_species_occurrences()` |
+| Resolve current refuge names and codes | `get_refuges()` |
+| Inspect upload fields and allowed values | `upload_fields()` |
+| Validate a record payload without sending it | `validate_species_record()` |
+| Check which refuges an API key can modify | `get_upload_permissions()` |
+| Create one new record | `create_species_record()` |
+| Create multiple new records | `create_species_records()` |
+| Fully replace one existing record | `replace_species_record()` |
+| Fully replace multiple existing records | `replace_species_records()` |
+| Add URL evidence to a record | `add_species_evidence()` |
+
+The upload and replacement functions are experimental, require
+authentication, and can modify NWRSpecies data. Review the upload guide
+before using them.
+
+### Minimal read-only quickstart
+
+Retrieve bird records marked as present at Kodiak National Wildlife
+Refuge:
+
+``` r
+library(nwrspeciesr)
+
+kodiak_birds <- get_species_list(
+  refuge_name = "Kodiak",
+  category_name = "Bird",
+  occurrence = "Present"
+)
+
+nrow(kodiak_birds)
+names(kodiak_birds)
+```
+
+`get_species_list()` returns one page of records as a tibble. Returned
+fields vary with the API response, but commonly include:
+
+| Field group | Representative columns | Description |
+|:---|:---|:---|
+| Record identifiers | `SpeciesID`, `ITIS_TSN` | NWRSpecies record and taxon identifiers |
+| Taxonomy | `ScientificName`, `CommonName`, `CategoryName` | Scientific name, common name, and broad taxonomic group |
+| Occurrence | `Occurrence` | Occurrence status for the refuge |
+| Refuge | `RefugeCode`, `RefugeName`, `RegionNumber` | Refuge unit and USFWS region |
+| Notes and metadata | API-specific fields | Additional notes or source metadata |
+
+These are representative fields rather than a guaranteed schema. Use
+`names(kodiak_birds)` or `glimpse(kodiak_birds)` to inspect the current
+response before referring to a column in an analysis. Use
+`download_species_list()` when you need a larger extract, and inspect
+the returned column names because the API response schema may change.
+
+### Understanding pagination
+
+`get_species_list()` uses the API’s paged endpoint. Set `rows_per_page`
+to control the number of records requested per page and `page_number` to
+select which page to retrieve. For example, these calls request two
+separate pages with 100 records each:
+
+``` r
+page_1 <- get_species_list(
+  refuge_name = "Kodiak",
+  rows_per_page = 100,
+  page_number = 1
+)
+
+page_2 <- get_species_list(
+  refuge_name = "Kodiak",
+  rows_per_page = 100,
+  page_number = 2
+)
+```
+
+The API may impose a maximum page size, so check the number of returned
+rows with `nrow()` rather than assuming that every requested row was
+returned. Use `download_species_list()` for a larger extract when you do
+not need to manage pages yourself. For very large responses, supply its
+`path` argument to write the CSV directly to a file.
+
 ### Getting refuge species data
 
-Use `get_species_list()` to retrieve species occurrence records with optional
-filters for region, refuge, taxonomic category, occurrence, and ITIS TSN. Use
-`download_species_list()` to retrieve the CSV download endpoint, including large
-responses saved directly to a file. The lookup functions return valid category
-and occurrence values.
+Use `get_species_list()` to retrieve species occurrence records with
+optional filters for region, refuge, taxonomic category, occurrence, and
+ITIS TSN. Use `download_species_list()` to retrieve the CSV download
+endpoint, including large responses saved directly to a file. The lookup
+functions return valid category and occurrence values.
 
 ``` r
 library(nwrspeciesr)
@@ -52,55 +136,109 @@ download_species_list(
 )
 ```
 
-Refuges can also be selected by name. Matching is case-insensitive and tolerant
-of common variants such as "Kenai", "kenai nwr", and "Kenai National Wildlife
-Refuge":
+Refuges can also be selected by name. Matching is case-insensitive and
+tolerant of common variants such as “Kenai”, “kenai nwr”, and “Kenai
+National Wildlife Refuge”:
 
 ``` r
 get_species_list(refuge_name = "kenai nwr")
 ```
 
 By default, `get_species_list()` uses a copy of the refuge name-to-code
-crosswalk included with the package. This copy may not reflect the latest
-changes to refuge names or codes. To retrieve the current crosswalk from the
-FWS Unit API, run `get_refuges()` and pass the result to `crosswalk`:
+crosswalk included with the package. Choose between the bundled and live
+crosswalks based on your reproducibility needs:
+
+| Crosswalk | Advantage | Limitation |
+|:---|:---|:---|
+| Bundled `refuges` dataset | Reproducible and available without a network request | May not include recent refuge name or code changes |
+| `get_refuges()` result | Uses the current FWS Unit API names and codes | Requires network access and may change over time |
+
+To retrieve the current crosswalk from the FWS Unit API, run
+`get_refuges()` and pass the result to `crosswalk`.
 
 ``` r
 current_refuges <- get_refuges()
 get_species_list(refuge_name = "Kenai", crosswalk = current_refuges)
 ```
 
-Only the public `SpeciesListBasic` method is exposed by the public API. Sensitive
-species and records with a Draft status are never returned. Ambiguous refuge
-names return an informative error listing the candidates.
+Only the public `SpeciesListBasic` method is exposed by the public API.
+Sensitive species and records with a Draft status are never returned.
+Ambiguous refuge names return an informative error listing the
+candidates.
 
 ### Uploading refuge species data
 
-The package provides experimental functions for authenticated write access
-through the internal `SpeciesUpload` API:
+Uploading is an experimental, authenticated workflow. Configure the API
+environment and verify permissions first, then validate the payload with
+a dry run before sending a create, replace, or evidence request.
 
-- `get_upload_permissions()`: list refuges writable with the API key.
-- `create_species_record()`: create one record.
-- `create_species_records()`: create up to 200 records in one batch request.
-- `replace_species_record()`: fully replace one existing record.
-- `replace_species_records()`: fully replace up to 25 existing records in one
-  all-or-nothing batch request.
-- `add_species_evidence()`: add URL evidence to a record.
+#### Configure access
 
-Replacement is a full replacement, not a partial update. Include every field
-that should remain on the record, including `status`, `refugeAccepted`, and
-`isSensitive`. Use the single-record function for one record; use the batch
-function when multiple records should be replaced together.
+Store the API key in the `NWRSPECIES_API_KEY` environment variable
+rather than committing it to a script or repository. For persistent
+local use, open your user-level `.Renviron` file with
+`usethis::edit_r_environ()` and add:
 
-Set the API key in the `NWRSPECIES_API_KEY` environment variable, or pass it
-explicitly with `api_key`. The upload API defaults to the staging server at
-`https://staging-iris.fws.gov/APPS/SpeciesAPI/api/` while the service is
-under testing. These functions can modify NWRSpecies data, so verify permissions and
-payloads before sending requests.
+``` text
+NWRSPECIES_API_KEY=your-api-key
+```
+
+Restart R after saving the file. Do not include `.Renviron` in version
+control or share the key. To verify that R can see the key without
+printing it, use:
 
 ``` r
-Sys.setenv(NWRSPECIES_API_KEY = "your-api-key")
+nzchar(Sys.getenv("NWRSPECIES_API_KEY"))
+```
 
+For one-off use, you can pass a key explicitly with `api_key`.
+
+The upload API defaults to the staging server at
+`https://staging-iris.fws.gov/APPS/SpeciesAPI/api/` while the service is
+under testing. Use the `base_url` argument to select another
+environment, and confirm the target before sending a write request.
+Check which refuges the key can modify with `get_upload_permissions()`.
+
+#### Choose an operation
+
+| Operation | Use when | Important behavior |
+|:---|:---|:---|
+| `create_species_record()` | You are adding one new record | Requires `refugeCode` and `taxonCode`; applies creation defaults; may return HTTP 409 if the record already exists |
+| `create_species_records()` | You are adding multiple new records | Accepts up to 50 records; individual records can succeed or fail in one successful response |
+| `replace_species_record()` | You are editing one existing record | Requires the complete intended record; does not apply creation defaults |
+| `replace_species_records()` | You are editing multiple existing records | Accepts up to 25 records and has all-or-nothing batch behavior |
+| `add_species_evidence()` | You are adding URL evidence | Adds evidence to an existing record |
+
+> **Create versus replace:** Use `create_*()` only for a new record and
+> `replace_*()` only for an existing record. Replacement is a complete
+> overwrite, not a partial update or merge.
+
+#### Validate before sending
+
+Use `validate_species_record()` or `dry_run = TRUE` to inspect a payload
+without requiring an API key or making a network request. Creation dry
+runs include the same defaults as a real create request; replacement and
+evidence dry runs return the validated payload unchanged:
+
+``` r
+create_species_record(
+  list(refugeCode = "FF02RNVO00", taxonCode = 93710),
+  dry_run = TRUE
+)
+```
+
+These functions can modify NWRSpecies data, so verify the permissions
+and payload before sending a request. Include every field that should
+remain when replacing a record, including `status`, `refugeAccepted`,
+and `isSensitive`.
+
+#### Send a request
+
+The following end-to-end example sends real requests to the configured
+environment. Use the staging environment and verify the payload before
+running it:
+
+``` r
 permissions <- get_upload_permissions()
 
 created <- create_species_record(
@@ -119,9 +257,48 @@ add_species_evidence(list(
 ))
 ```
 
-Do not commit API keys to scripts or repositories. For batch limits and complete
-field validation rules, see the function documentation and the upload user guide
-included in the repository.
+For batch limits and complete field-validation rules, see the function
+documentation and the [upload and edit
+guide](vignettes/upload-edit-species-occurrence.Rmd).
+
+#### When creation returns HTTP 409
+
+A `409 Conflict` means the refuge/taxon combination already exists in
+the target environment. Do not retry the same create request. Use
+`add_species_evidence()` for an existing record, or use
+`replace_species_record()` only when you can construct the complete
+replacement payload. If you cannot identify or reconstruct the record,
+stop and resolve the conflict through the API owner or administrative
+workflow. Inspect `error$response_body` for server details when
+troubleshooting.
+
+#### Evidence dates and precision
+
+`observationDate` must be a valid date in `YYYY-MM-DD` format. The
+separate `datePrecisionId` value, an integer from 1 through 7, records
+how precisely the observation date is known. Its meaning is defined by
+the NWRSpecies API; do not assume that `1` represents a particular
+precision level. Confirm the current mapping in the [NWRSpecies API
+documentation](https://iris.fws.gov/APPS/SpeciesAPI/swagger/index.html)
+for the environment you are using. The value `1` in the example is
+illustrative only.
+
+### Request metadata
+
+Successful network responses include an `nwrspeciesr_request` attribute.
+It is a list containing the HTTP method, final URL, endpoint path, query
+parameters, base URL, status code, UTC retrieval time, and package
+version. API keys are not included. The attribute is available on
+returned tibbles, upload response objects, and file paths returned by
+`download_species_list()`:
+
+``` r
+records <- get_species_list(refuge_name = "Kodiak")
+attr(records, "nwrspeciesr_request")
+```
+
+Dry-run results do not have this attribute because no network request is
+made.
 
 ## Getting help
 
@@ -130,17 +307,18 @@ Contact the [project maintainer](mailto:mccrea_cobb@fws.gov) or submit a
 
 ## Contribute
 
-Issues and pull requests are welcome. Please include a minimal reproducible
-example when reporting a problem.
+Issues and pull requests are welcome. Please include a minimal
+reproducible example when reporting a problem.
 
 ## AI assistance disclaimer
 
-This package was developed with assistance from generative AI tools. AI-assisted
-content was reviewed, tested, and edited by the package maintainer, who is
-responsible for the final software.
+This package was developed with assistance from generative AI tools.
+AI-assisted content was reviewed, tested, and edited by the package
+maintainer, who is responsible for the final software.
 
------
+------------------------------------------------------------------------
 
-![](https://i.creativecommons.org/l/zero/1.0/88x31.png) This work is
-licensed under a [Creative Commons Zero Universal v1.0
+![Creative Commons Zero Universal v1.0
+License](https://i.creativecommons.org/l/zero/1.0/88x31.png) This work
+is licensed under a [Creative Commons Zero Universal v1.0
 License](https://creativecommons.org/publicdomain/zero/1.0/).

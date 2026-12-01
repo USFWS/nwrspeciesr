@@ -17,10 +17,12 @@ via the \pkg{fwsunitr} package and returns a crosswalk suitable for the
 or as a live alternative to the bundled \link{refuges} dataset.
 }
 \details{
-Uses the automatically installed \pkg{fwsunitr} package. The returned \code{refuge_code}
-values are the unit (cost center) codes the NWRSpecies API expects as
-\code{RefugeCode}. \code{region_number} is derived from the Unit API region code
-(e.g. "R0007" becomes 7).
+Uses the automatically installed \pkg{fwsunitr} package. The returned
+\code{refuge_code} values are the unit (cost center) codes the NWRSpecies API
+expects as \code{RefugeCode}. \code{region_number} is derived from a Unit API region
+code such as \code{R0007}. The live crosswalk can change independently of the
+bundled \link{refuges} snapshot. Save the returned crosswalk with an analysis
+if reproducible name-to-code resolution is important.
 }
 \examples{
 \dontrun{

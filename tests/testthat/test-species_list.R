@@ -9,6 +9,12 @@ test_that("get_species_list parses a bare JSON array into a tibble", {
     c("SpeciesID", "ScientificName", "Occurrence") %in% names(res)
   ))
   expect_equal(res$ScientificName[[1]], "Branta canadensis")
+  metadata <- attr(res, "nwrspeciesr_request")
+  expect_identical(metadata$method, "GET")
+  expect_identical(metadata$path, "SpeciesList/items")
+  expect_identical(metadata$query$RegionNumber, 1)
+  expect_identical(metadata$status_code, 200L)
+  expect_match(metadata$retrieved_at, "UTC$")
 })
 
 test_that("get_species_list drops NULL query parameters", {
@@ -78,10 +84,20 @@ test_that("enumerated arguments match case-insensitively and normalize", {
 
 test_that("invalid scalar and range arguments fail locally", {
   expect_error(get_species_list(region_number = 9), "1 through 8")
+  expect_error(get_species_list(region_number = 1.5), "integer")
   expect_error(get_species_list(rows_per_page = 0), "positive integer")
   expect_error(get_species_list(page_number = c(1, 2)), "positive integer")
   expect_error(get_species_list(api_version = NA_character_), "non-missing")
   expect_error(get_species_list(category_name = c("Bird", "Fish")), "single")
+})
+
+test_that("itis_tsn requires a positive integer", {
+  for (value in list(-1, 0, 1.5, Inf, -Inf, NaN)) {
+    expect_error(get_species_list(itis_tsn = value), "positive integer")
+  }
+  expect_error(get_species_list(itis_tsn = c(1, 2)), "single")
+  expect_error(get_species_list(itis_tsn = "1.5"), "positive integer")
+  expect_error(get_species_list(itis_tsn = "0"), "positive integer")
 })
 
 
@@ -106,4 +122,11 @@ test_that("unsupported response shapes raise a schema error", {
     nwrs_as_tibble(list(metadata = list(version = 1))),
     class = "nwrspeciesr_schema_error"
   )
+})
+
+test_that("unexpected valid JSON scalar responses are parsed", {
+  result <- nwrs_as_tibble(c("one", "two"))
+
+  expect_s3_class(result, "tbl_df")
+  expect_identical(result$value, c("one", "two"))
 })

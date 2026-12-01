@@ -7,30 +7,49 @@
 add_species_evidence(
   evidence,
   api_key = NULL,
-  base_url = .nwrs_upload_base_url
+  base_url = .nwrs_upload_base_url,
+  dry_run = FALSE
 )
 }
 \arguments{
 \item{evidence}{Named list containing an evidence payload. Identify the
-record with \code{speciesId}, or with both \code{refugeCode} and \code{taxonCode}.}
+record with \code{speciesId}, or with both \code{refugeCode} and \code{taxonCode}.
+The optional \code{comments} field stores explanatory text with the evidence.}
 
 \item{api_key}{Character scalar. API key, or \code{NULL} to read
 \code{NWRSPECIES_API_KEY}.}
 
 \item{base_url}{Character scalar. Upload API base URL.}
+
+\item{dry_run}{Logical scalar. If \code{TRUE}, validate and return the payload
+without requiring an API key or making a request.}
 }
 \value{
-The parsed API response, including the \code{evidenceCode}.
+The parsed API response, including the \code{evidenceCode}, or the
+validated payload when \code{dry_run = TRUE}.
 }
 \description{
-Add URL evidence to an NWRSpecies record
+\code{observationDate} must be an ISO date in \code{YYYY-MM-DD} format.
+\code{datePrecisionId} records how precisely that date is known and must be an
+integer from 1 through 7. The meanings of the IDs are defined by the
+NWRSpecies API; consult its documentation for the current mapping.
+}
+\details{
+\code{evidence} must be a named list using the API's camelCase field names.
+Supply either \code{speciesId}, or both \code{refugeCode} and \code{taxonCode} to identify
+the record. The required evidence fields are \code{url}, \code{observationDate},
+\code{datePrecisionId}, and at least one logical evidence-type flag set to
+\code{TRUE}. \code{observationDate} must use \code{YYYY-MM-DD}; \code{datePrecisionId} must be
+an integer from 1 through 7. The optional \code{comments} field stores
+explanatory text. Use \code{\link[=upload_fields]{upload_fields()}} to inspect the complete field
+reference.
 }
 \examples{
 \dontrun{
 add_species_evidence(list(
   speciesId = 481922, url = "https://example.gov/report/123",
   observationDate = "2026-05-14", datePrecisionId = 1,
-  photograph = TRUE
+  photograph = TRUE, comments = "Photograph supplied with the report."
 ))
 }
 }

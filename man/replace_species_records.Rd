@@ -7,7 +7,8 @@
 replace_species_records(
   records,
   api_key = NULL,
-  base_url = .nwrs_upload_base_url
+  base_url = .nwrs_upload_base_url,
+  dry_run = FALSE
 )
 }
 \arguments{
@@ -17,13 +18,27 @@ replace_species_records(
 \code{NWRSPECIES_API_KEY}.}
 
 \item{base_url}{Character scalar. Upload API base URL.}
+
+\item{dry_run}{Logical scalar. If \code{TRUE}, validate and return the payload
+without requiring an API key or making a request.}
 }
 \value{
-The parsed API response.
+The parsed API response, or the validated payload when
+\code{dry_run = TRUE}.
 }
 \description{
-Replacement is a full replacement and the batch is all-or-nothing. At most
-25 records are allowed.
+Use this function only for existing records. It does not create missing
+records; every record must already exist. To add new records, use
+\code{\link[=create_species_records]{create_species_records()}} instead.
+}
+\details{
+Replacement is a full replacement and the batch is all-or-nothing. All
+records must already exist, and at most 25 records are allowed.
+
+Each element of \code{records} uses the full-replacement payload described in
+\code{\link[=replace_species_record]{replace_species_record()}}. All records must already exist, and every record
+is validated locally before the request. The batch is all-or-nothing: a
+failed record prevents the batch from being applied.
 }
 \examples{
 \dontrun{

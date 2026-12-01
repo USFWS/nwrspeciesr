@@ -4,7 +4,12 @@
 \alias{create_species_record}
 \title{Create one NWRSpecies record}
 \usage{
-create_species_record(record, api_key = NULL, base_url = .nwrs_upload_base_url)
+create_species_record(
+  record,
+  api_key = NULL,
+  base_url = .nwrs_upload_base_url,
+  dry_run = FALSE
+)
 }
 \arguments{
 \item{record}{Named list containing API field names. \code{refugeCode} and
@@ -15,12 +20,41 @@ defaults.}
 \code{NWRSPECIES_API_KEY}.}
 
 \item{base_url}{Character scalar. Upload API base URL.}
+
+\item{dry_run}{Logical scalar. If \code{TRUE}, validate and return the payload
+without requiring an API key or making a request.}
 }
 \value{
-The parsed API response, including the created \code{speciesId}.
+The parsed API response, including the created \code{speciesId}, or the
+validated payload when \code{dry_run = TRUE}.
 }
 \description{
-Create one NWRSpecies record
+Use this function only when the refuge/taxon record does not already exist.
+To edit an existing record, use \code{\link[=replace_species_record]{replace_species_record()}} instead. A create
+request for an existing record may return HTTP 409.
+}
+\details{
+If creation returns HTTP 409, the refuge/taxon combination already exists
+in the target environment. Do not retry creation unchanged. Confirm the
+refuge, taxon, permissions, and \code{base_url}, then use \code{\link[=add_species_evidence]{add_species_evidence()}}
+for evidence or \code{\link[=replace_species_record]{replace_species_record()}} only with a complete replacement
+payload. The package does not automatically retrieve an existing \code{speciesId}
+from a conflict response. If the record cannot be identified or its complete
+payload cannot be reconstructed, resolve the conflict through the API owner
+or administrative workflow rather than sending a guessed replacement.
+
+\code{record} must be a named list using the API's camelCase field names. The
+required fields are \code{refugeCode} and \code{taxonCode}; \code{taxonCode} must be an
+integer ITIS Taxonomic Serial Number. Omitted creation fields receive these
+defaults: \code{status = "Draft"}, \code{refugeAccepted = "Undecided"},
+\code{isSensitive = "No"}, and \code{priorityLevel = 3}.
+
+Values for enumerated fields and tag fields are case-sensitive and must use
+the spellings listed by \code{\link[=upload_fields]{upload_fields()}}. Tag fields are supplied as a
+comma-separated character string. Some fields are conditional: abundance is
+valid only for \code{Present} or \code{Present-Adjacent} occurrence, and all four
+seasonal abundance fields must be supplied together or omitted together.
+Use \code{\link[=upload_fields]{upload_fields()}} to inspect the complete field reference.
 }
 \examples{
 \dontrun{

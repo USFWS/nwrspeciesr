@@ -128,6 +128,66 @@ test_that("conflicting duplicate names are ambiguous", {
   )
 })
 
+test_that("get_refuges requests refuge units from fwsunitr", {
+  captured <- NULL
+  testthat::local_mocked_bindings(
+    get_unit = function(type) {
+      captured <<- type
+      tibble::tibble(
+        unit_code = "A",
+        unit_name = "Alpha Refuge",
+        region_code = "R0007"
+      )
+    },
+    .package = "fwsunitr"
+  )
+
+  get_refuges()
+
+  expect_identical(captured, "refuge")
+})
+
+test_that("get_refuges transforms Unit API refuge rows", {
+  units <- tibble::tibble(
+    unit_code = c("A", "B"),
+    unit_name = c("Alpha Refuge", "Beta Refuge"),
+    region_code = c("R0007", "R0001")
+  )
+  testthat::local_mocked_bindings(
+    get_refuge_units = function() units,
+    .package = "nwrspeciesr"
+  )
+
+  result <- get_refuges()
+
+  expect_s3_class(result, "tbl_df")
+  expect_identical(result$refuge_code, c("A", "B"))
+  expect_identical(result$region_number, c(7L, 1L))
+})
+
+test_that("get_refuges rejects an unexpected Unit API schema", {
+  testthat::local_mocked_bindings(
+    get_refuge_units = function() tibble::tibble(unit_code = "A"),
+    .package = "nwrspeciesr"
+  )
+
+  expect_error(get_refuges(), class = "nwrspeciesr_schema_error")
+})
+
+test_that("get_refuges rejects malformed region codes", {
+  units <- tibble::tibble(
+    unit_code = "A",
+    unit_name = "Alpha Refuge",
+    region_code = "Alaska"
+  )
+  testthat::local_mocked_bindings(
+    get_refuge_units = function() units,
+    .package = "nwrspeciesr"
+  )
+
+  expect_error(get_refuges(), "malformed region codes")
+})
+
 test_that("invalid crosswalk columns are rejected", {
   crosswalk <- tibble::tibble(
     refuge_code = 1,
@@ -135,4 +195,22 @@ test_that("invalid crosswalk columns are rejected", {
   )
 
   expect_error(resolve_refuge_code("Kenai", crosswalk), "must be character")
+})
+
+test_that("duplicate refuge codes remain ambiguous when names differ", {
+  crosswalk <- tibble::tibble(
+    refuge_code = c("A", "A"),
+    refuge_name = c("Kenai National Wildlife Refuge", "Kenai Coastal Refuge")
+  )
+
+  expect_identical(resolve_refuge_code("Kenai", crosswalk), "A")
+})
+
+test_that("duplicate normalized names with one code resolve to that code", {
+  crosswalk <- tibble::tibble(
+    refuge_code = c("A", "A"),
+    refuge_name = c("Kenai NWR", "Kenai National Wildlife Refuge")
+  )
+
+  expect_identical(resolve_refuge_code("Kenai", crosswalk), "A")
 })

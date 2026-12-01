@@ -32,7 +32,9 @@ to a \code{refuge_code} via the \link{refuges} crosswalk. Supply either
 
 \item{crosswalk}{Data frame with \code{refuge_code} and \code{refuge_name} columns
 used to resolve \code{refuge_name}. If \code{NULL} (default), the bundled \link{refuges}
-dataset is used.}
+dataset is used. Exact normalized matches are preferred, then whole-token
+partial matches. Ambiguous names error with candidate names; unmatched names
+error with up to three suggestions.}
 
 \item{category_name}{Character scalar. Taxonomic category (e.g. "Bird").
 Validated against the documented category set; see
@@ -52,7 +54,11 @@ Validated against the documented category set; see
 \item{api_version}{Character scalar. Required API version.}
 }
 \value{
-A tibble of species occurrence records.
+A tibble of species occurrence records. Depending on the API
+response, representative columns include \code{SpeciesID}, \code{ITIS_TSN},
+\code{ScientificName}, \code{CommonName}, \code{CategoryName}, \code{Occurrence},
+\code{RefugeCode}, \code{RefugeName}, and \code{RegionNumber}. The response schema is
+API-controlled and may change; inspect \code{names()} before relying on a field.
 }
 \description{
 Queries the NWRSpecies (formerly FWSpecies) \code{SpeciesList/items} endpoint,

@@ -3,6 +3,30 @@
 .nwrs_api_version <- "1.0"
 .nwrs_user_agent <- "nwrspeciesr (https://github.com/USFWS/nwrspeciesr)"
 
+nwrs_request_metadata <- function(
+  request,
+  response,
+  path = NULL,
+  query = list(),
+  base_url = NULL
+) {
+  list(
+    method = if (is.null(request$method)) "GET" else request$method,
+    url = request$url,
+    path = path,
+    query = purrr::compact(query),
+    base_url = base_url,
+    status_code = httr2::resp_status(response),
+    retrieved_at = format(Sys.time(), tz = "UTC", usetz = TRUE),
+    package_version = as.character(utils::packageVersion("nwrspeciesr"))
+  )
+}
+
+nwrs_set_request_metadata <- function(x, metadata) {
+  attr(x, "nwrspeciesr_request") <- metadata
+  x
+}
+
 nwrs_is_transient <- function(resp) {
   httr2::resp_status(resp) == 429L || httr2::resp_status(resp) >= 500L
 }
@@ -19,6 +43,36 @@ nwrs_perform <- function(request) {
       )
     }
   )
+}
+
+nwrs_perform <- function(request) {
+  request <- httr2::req_error(request, is_error = function(response) FALSE)
+  response <- tryCatch(
+    httr2::req_perform(request),
+    error = function(error) {
+      rlang::abort(
+        "The NWRSpecies API request failed.",
+        class = "nwrspeciesr_api_error",
+        parent = error,
+        call = rlang::caller_env()
+      )
+    }
+  )
+  status <- httr2::resp_status(response)
+  if (status < 200L || status >= 300L) {
+    response_body <- tryCatch(
+      httr2::resp_body_json(response, simplifyVector = TRUE),
+      error = function(error) NULL
+    )
+    rlang::abort(
+      sprintf("NWRSpecies API returned HTTP status %s.", status),
+      class = "nwrspeciesr_api_error",
+      status_code = status,
+      response_body = response_body,
+      call = rlang::caller_env()
+    )
+  }
+  response
 }
 
 #' Perform a GET request against the NWRSpecies API
@@ -42,10 +96,20 @@ nwrs_get <- function(path, query = list(), base_url = .nwrs_base_url) {
     httr2::req_timeout(60) |>
     httr2::req_retry(max_tries = 3, is_transient = nwrs_is_transient)
 
-  body <- nwrs_perform(request) |>
-    httr2::resp_body_json(simplifyVector = TRUE)
+  response <- nwrs_perform(request)
+  body <- httr2::resp_body_json(response, simplifyVector = TRUE)
 
-  nwrs_as_tibble(body)
+  result <- nwrs_as_tibble(body)
+  nwrs_set_request_metadata(
+    result,
+    nwrs_request_metadata(
+      request,
+      response,
+      path = path,
+      query = query,
+      base_url = base_url
+    )
+  )
 }
 
 #' Coerce a parsed NWRSpecies body to a tibble

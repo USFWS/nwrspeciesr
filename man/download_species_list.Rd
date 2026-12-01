@@ -33,7 +33,9 @@ to a \code{refuge_code} via the \link{refuges} crosswalk. Supply either
 
 \item{crosswalk}{Data frame with \code{refuge_code} and \code{refuge_name} columns
 used to resolve \code{refuge_name}. If \code{NULL} (default), the bundled \link{refuges}
-dataset is used.}
+dataset is used. Exact normalized matches are preferred, then whole-token
+partial matches. Ambiguous names error with candidate names; unmatched names
+error with up to three suggestions.}
 
 \item{category_name}{Character scalar. Taxonomic category (e.g. "Bird").
 Validated against the documented category set; see
@@ -52,12 +54,16 @@ Validated against the documented category set; see
 
 \item{api_version}{Character scalar. Required API version.}
 
-\item{path}{Optional file path. If supplied, the CSV is written to this path
-and the path is returned instead of parsing the file into a tibble.}
+\item{path}{Optional file path. If supplied, the CSV response is written
+directly to this path and the path is returned instead of parsing the file
+into a tibble. The parent directory must exist; an existing file is
+overwritten. The path is returned exactly as supplied. Writing is not
+atomic, so a file-system error can leave a partially written file.}
 }
 \value{
 A tibble parsed from the returned CSV, or \code{path} when \code{path} is
-supplied.
+supplied. If writing fails, the underlying file-system error is
+propagated.
 }
 \description{
 Queries the CSV-only \code{SpeciesList/items/DownloadFile} endpoint. Combined
