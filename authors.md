@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/USFWS/nwrspeciesr/blob/v0.3.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/USFWS/nwrspeciesr/blob/main/DESCRIPTION)
 
 Cobb M (2026). *nwrspeciesr: Interface to the FWS NWRSpecies Occurrence
 Database API*. R package version 0.3.0,

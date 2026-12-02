@@ -27,10 +27,10 @@ values from the public web services.
 ## Uploading and editing records
 
 The upload functions target internal, write-enabled endpoints and
-require an API key in `NWRSPECIES_API_KEY`. They default to the staging
-server at `https://staging-iris.fws.gov/APPS/SpeciesAPI/` while the
-upload API is under testing. These functions can modify NWRSpecies data;
-review records and permissions carefully before use.
+require an API key in `NWRSPECIES_API_KEY`. They default to the
+production server at `https://iris.fws.gov/APPS/SpeciesAPI/`. These
+functions can modify NWRSpecies data; review records and permissions
+carefully before use.
 
 ## Structured errors
 

@@ -75,7 +75,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Creating species occurrence records</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/v0.3.0/vignettes/create-species-occurrence.Rmd" class="external-link"><code>vignettes/create-species-occurrence.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/main/vignettes/create-species-occurrence.Rmd" class="external-link"><code>vignettes/create-species-occurrence.Rmd</code></a></small>
       <div class="d-none name"><code>create-species-occurrence.Rmd</code></div>
     </div>
 
@@ -88,7 +88,7 @@
 NWRSpecies occurrence records through the authenticated
 <code>SpeciesUpload</code> API. This tutorial demonstrates a cautious
 workflow for creating one or more test records.</p>
-<p>By default, write functions target the staging endpoint. If you
+<p>By default, write functions target the production endpoint. If you
 supply a <code>base_url</code>, verify the target environment before
 sending a request. The examples are not evaluated while the package
 website is built.</p>
@@ -108,8 +108,8 @@ script, README, or version-controlled file.</p>
 <code>.Renviron</code> file and restart R before using it:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"NWRSPECIES_API_KEY"</span>, unset <span class="op">=</span> <span class="st">""</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The default staging endpoint is:</p>
-<pre class="text"><code>https://staging-iris.fws.gov/APPS/SpeciesAPI/api/</code></pre>
+<p>The default production endpoint is:</p>
+<pre class="text"><code>https://iris.fws.gov/APPS/SpeciesAPI/api/</code></pre>
 <p>Check which refuge units the key can modify:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/USFWS/nwrspeciesr" class="external-link">nwrspeciesr</a></span><span class="op">)</span></span>
@@ -253,8 +253,8 @@ authenticated request object.</p>
 <h2 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a>
 </h2>
 <p>Record the package version, target endpoint, refuge code, taxon code,
-and request date for each test. Keep test records identifiable as
-staging tests and follow your local process for cleanup or review.</p>
+and request date for each test. Keep test records identifiable as test
+records and follow your local process for cleanup or review.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -9,10 +9,10 @@ perform complete replacements of existing NWRSpecies records. They are
 not partial updates or merges. This tutorial focuses on constructing and
 validating replacement payloads safely.
 
-By default, write functions target the staging endpoint. If you supply a
-`base_url`, verify the target environment before sending a request. The
-examples in this tutorial intentionally stop at local validation; no
-replacement request is sent.
+By default, write functions target the production endpoint. If you
+supply a `base_url`, verify the target environment before sending a
+request. The examples in this tutorial intentionally stop at local
+validation; no replacement request is sent.
 
 ## Replacement can remove omitted fields
 
@@ -32,10 +32,10 @@ using it. A key is not needed for the validation examples below.
 nzchar(Sys.getenv("NWRSPECIES_API_KEY", unset = ""))
 ```
 
-The default staging endpoint is:
+The default production endpoint is:
 
 ``` text
-https://staging-iris.fws.gov/APPS/SpeciesAPI/api/
+https://iris.fws.gov/APPS/SpeciesAPI/api/
 ```
 
 Before a real replacement, check which refuge units the key can modify:
@@ -96,7 +96,7 @@ replacement <- list(
   refugeAccepted = "Undecided",
   isSensitive = "No",
   occurrence = "Present",
-  occurrenceNote = "Test record for staging workflow"
+  occurrenceNote = "Test record for production workflow"
 )
 
 validate_species_record(replacement, replace = TRUE)
@@ -183,5 +183,5 @@ error classes include:
 
 Record the package version, target endpoint, refuge code, taxon code,
 and request date for each validation or test. Keep test records
-identifiable as staging tests and follow your local process for cleanup
+identifiable as test records and follow your local process for cleanup
 or review.

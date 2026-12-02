@@ -7,9 +7,10 @@ adds URL-based evidence to an existing NWRSpecies record through the
 authenticated `SpeciesUpload` API. This tutorial explains how to
 identify the record, validate the evidence payload, and send it safely.
 
-By default, write functions target the staging endpoint. If you supply a
-`base_url`, verify the target environment before sending a request. The
-examples are not evaluated while the package website is built.
+By default, write functions target the production endpoint. If you
+supply a `base_url`, verify the target environment before sending a
+request. The examples are not evaluated while the package website is
+built.
 
 ## Evidence requests modify data
 
@@ -27,10 +28,10 @@ key in a user-level `.Renviron` file and restart R before using it:
 nzchar(Sys.getenv("NWRSPECIES_API_KEY", unset = ""))
 ```
 
-The default staging endpoint is:
+The default production endpoint is:
 
 ``` text
-https://staging-iris.fws.gov/APPS/SpeciesAPI/api/
+https://iris.fws.gov/APPS/SpeciesAPI/api/
 ```
 
 Identify the existing record with either its positive `speciesId`, or
@@ -127,5 +128,5 @@ sending evidence to a different environment.
 
 Record the package version, target endpoint, record identifier, evidence
 URL, and request date for each test. Keep test evidence identifiable as
-staging data when using the staging service, and follow your local
+test data when using the production service, and follow your local
 process for cleanup or review.

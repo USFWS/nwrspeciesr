@@ -49,7 +49,7 @@ values from the public web services."><meta property="og:image" content="https:/
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>nwrspeciesr: Interface to the FWS NWRSpecies Occurrence Database API</h1>
-      <small class="dont-index">Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/v0.3.0/R/nwrspeciesr-package.R" class="external-link"><code>R/nwrspeciesr-package.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/main/R/nwrspeciesr-package.R" class="external-link"><code>R/nwrspeciesr-package.R</code></a></small>
       <div class="d-none name"><code>nwrspeciesr-package.Rd</code></div>
     </div>
 
@@ -84,9 +84,8 @@ combined with a large <code>rows_per_page</code>.</p></li>
 
 
 <p>The upload functions target internal, write-enabled endpoints and require an
-API key in <code>NWRSPECIES_API_KEY</code>. They default to the staging server at
-<code>https://staging-iris.fws.gov/APPS/SpeciesAPI/</code> while
-the upload API is under testing. These functions can modify NWRSpecies data;
+API key in <code>NWRSPECIES_API_KEY</code>. They default to the production server at
+<code>https://iris.fws.gov/APPS/SpeciesAPI/</code>. These functions can modify NWRSpecies data;
 review records and permissions carefully before use.</p>
     </div>
     <div class="section level2">

@@ -312,7 +312,7 @@
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"NWRSPECIES_API_KEY"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>For one-off use, you can pass a key explicitly with <code>api_key</code>.</p>
-<p>The upload API defaults to the staging server at <code>https://staging-iris.fws.gov/APPS/SpeciesAPI/api/</code> while the service is under testing. Use the <code>base_url</code> argument to select another environment, and confirm the target before sending a write request. Check which refuges the key can modify with <code><a href="reference/get_upload_permissions.html">get_upload_permissions()</a></code>.</p>
+<p>The upload API defaults to the production server at <code>https://iris.fws.gov/APPS/SpeciesAPI/api/</code> while the service is under testing. Use the <code>base_url</code> argument to select another environment, and confirm the target before sending a write request. Check which refuges the key can modify with <code><a href="reference/get_upload_permissions.html">get_upload_permissions()</a></code>.</p>
 </div>
 <div class="section level4">
 <h4 id="choose-an-operation">Choose an operation<a class="anchor" aria-label="anchor" href="#choose-an-operation"></a>
@@ -374,7 +374,7 @@
 <div class="section level4">
 <h4 id="send-a-request">Send a request<a class="anchor" aria-label="anchor" href="#send-a-request"></a>
 </h4>
-<p>The following end-to-end example sends real requests to the configured environment. Use the staging environment and verify the payload before running it:</p>
+<p>The following end-to-end example sends real requests to the configured environment. Verify the target environment and payload before running it:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">permissions</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_upload_permissions.html">get_upload_permissions</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>

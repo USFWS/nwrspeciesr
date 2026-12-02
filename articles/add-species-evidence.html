@@ -75,7 +75,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Adding evidence to species occurrence records</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/v0.3.0/vignettes/add-species-evidence.Rmd" class="external-link"><code>vignettes/add-species-evidence.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/USFWS/nwrspeciesr/blob/main/vignettes/add-species-evidence.Rmd" class="external-link"><code>vignettes/add-species-evidence.Rmd</code></a></small>
       <div class="d-none name"><code>add-species-evidence.Rmd</code></div>
     </div>
 
@@ -88,7 +88,7 @@
 existing NWRSpecies record through the authenticated
 <code>SpeciesUpload</code> API. This tutorial explains how to identify
 the record, validate the evidence payload, and send it safely.</p>
-<p>By default, write functions target the staging endpoint. If you
+<p>By default, write functions target the production endpoint. If you
 supply a <code>base_url</code>, verify the target environment before
 sending a request. The examples are not evaluated while the package
 website is built.</p>
@@ -108,8 +108,8 @@ script, README, or version-controlled file.</p>
 <code>.Renviron</code> file and restart R before using it:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"NWRSPECIES_API_KEY"</span>, unset <span class="op">=</span> <span class="st">""</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The default staging endpoint is:</p>
-<pre class="text"><code>https://staging-iris.fws.gov/APPS/SpeciesAPI/api/</code></pre>
+<p>The default production endpoint is:</p>
+<pre class="text"><code>https://iris.fws.gov/APPS/SpeciesAPI/api/</code></pre>
 <p>Identify the existing record with either its positive
 <code>speciesId</code>, or with both <code>refugeCode</code> and
 <code>taxonCode</code>. Do not supply both identification methods.</p>
@@ -220,7 +220,7 @@ or sending evidence to a different environment.</p>
 </h2>
 <p>Record the package version, target endpoint, record identifier,
 evidence URL, and request date for each test. Keep test evidence
-identifiable as staging data when using the staging service, and follow
+identifiable as test data when using the production service, and follow
 your local process for cleanup or review.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
