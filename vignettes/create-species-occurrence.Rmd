@@ -21,7 +21,7 @@ occurrence records through the authenticated `SpeciesUpload` API. This
 tutorial demonstrates a cautious workflow for creating one or more test
 records.
 
-By default, write functions target the staging endpoint. If you supply a
+By default, write functions target the production endpoint. If you supply a
 `base_url`, verify the target environment before sending a request. The
 examples are not evaluated while the package website is built.
 
@@ -42,10 +42,10 @@ key in a user-level `.Renviron` file and restart R before using it:
 nzchar(Sys.getenv("NWRSPECIES_API_KEY", unset = ""))
 ```
 
-The default staging endpoint is:
+The default production endpoint is:
 
 ```text
-https://staging-iris.fws.gov/APPS/SpeciesAPI/api/
+https://iris.fws.gov/APPS/SpeciesAPI/api/
 ```
 
 Check which refuge units the key can modify:
@@ -171,5 +171,5 @@ printing the API key or authenticated request object.
 ## Reproducibility
 
 Record the package version, target endpoint, refuge code, taxon code, and request
-date for each test. Keep test records identifiable as staging tests and follow
+date for each test. Keep test records identifiable as test records and follow
 your local process for cleanup or review.

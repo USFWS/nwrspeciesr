@@ -193,11 +193,11 @@ nzchar(Sys.getenv("NWRSPECIES_API_KEY"))
 
 For one-off use, you can pass a key explicitly with `api_key`.
 
-The upload API defaults to the staging server at
-`https://staging-iris.fws.gov/APPS/SpeciesAPI/api/` while the service is
-under testing. Use the `base_url` argument to select another
-environment, and confirm the target before sending a write request.
-Check which refuges the key can modify with `get_upload_permissions()`.
+The upload API defaults to the production server at
+`https://iris.fws.gov/APPS/SpeciesAPI/api/` while the service is under
+testing. Use the `base_url` argument to select another environment, and
+confirm the target before sending a write request. Check which refuges
+the key can modify with `get_upload_permissions()`.
 
 #### Choose an operation
 
@@ -235,8 +235,8 @@ and `isSensitive`.
 #### Send a request
 
 The following end-to-end example sends real requests to the configured
-environment. Use the staging environment and verify the payload before
-running it:
+environment. Verify the target environment and payload before running
+it:
 
 ``` r
 permissions <- get_upload_permissions()

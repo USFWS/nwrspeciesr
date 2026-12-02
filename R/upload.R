@@ -1,5 +1,5 @@
 # Upload API defaults and allowed values.
-.nwrs_upload_base_url <- "https://staging-iris.fws.gov/APPS/SpeciesAPI/api/"
+.nwrs_upload_base_url <- "https://iris.fws.gov/APPS/SpeciesAPI/api/"
 .nwrs_upload_key_env <- "NWRSPECIES_API_KEY"
 .nwrs_upload_create_batch_limit <- 50L
 .nwrs_upload_replace_batch_limit <- 25L

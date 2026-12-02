@@ -33,4 +33,3 @@ jobs:
       - uses: r-lib/actions/check-r-package@v2
         with:
           error-on: warning
-          check-dir: ${{ runner.temp }}/package
